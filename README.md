@@ -28,7 +28,7 @@ Tantangan utamanya adalah menggabungkan pengukuran yang akurat (sensor IMU yang 
 1. Membangun robot dua roda yang mampu berdiri tegak secara mandiri tanpa penyangga.
 2. Menerapkan Kalman *filter* untuk mendapatkan sudut kemiringan yang bebas *noise* dan drift.
 3. Menerapkan kendali PID dengan *loop* periodik 200 Hz untuk menjaga keseimbangan.
-4. Robot mampu bergerak maju tanpa jatuh dan dapat dikendalikan dari HP melalui Bluetooth Low Energy.
+4. Robot mampu bergerak maju tanpa jatuh dan dapat dikendalikan dari HP melalui *Bluetooth Low Energy*.
 
 ### Target performa
 
@@ -45,15 +45,15 @@ Tantangan utamanya adalah menggabungkan pengukuran yang akurat (sensor IMU yang 
 | No | Komponen | Spesifikasi | Jumlah | Harga satuan (Rp) | Subtotal (Rp) |
 |---|---|---|---|---|---|
 | 1 | Mikrokontroler | ESP32-S3 N16R8 (dual core 240 MHz, WiFi + BLE, flash 16 MB, PSRAM 8 MB) | 1 | Pinjam | Pinjam |
-| 2 | Sensor IMU | MPU6050 / GY-521 (accelerometer + gyroscope 6 sumbu, I2C) | 1 | Pinjam | Pinjam |
-| 3 | Motor driver | DRV8833 dual H-bridge (2,7-10,8 V, 1,5 A per kanal) | 1 | 17.000 | 17.000 |
-| 4 | Motor DC | TT gearbox 1:48, 3-6 V | 2 | Pinjam | Pinjam |
+| 2 | Sensor IMU | MPU6050 / GY-521 (*accelerometer + gyroscope* 6 sumbu, I2C) | 1 | Pinjam | Pinjam |
+| 3 | Motor driver | DRV8833 *dual H-bridge* (2,7-10,8 V, 1,5 A per kanal) | 1 | 17.000 | 17.000 |
+| 4 | Motor DC | TT *gearbox* 1:48, 3-6 V | 2 | Pinjam | Pinjam |
 | 5 | Roda | Karet, diameter 65 mm | 2 | Pinjam | Pinjam |
 | 6 | Baterai | Li-ion 18650, 3,7 V | 2 | Pinjam | Pinjam |
 | 7 | Holder baterai | 2 slot, rangkaian seri (2S) | 1 | 11.000 | 11.000 |
 | 8 | Regulator daya | *Buck converter* LM2596 (*step-down* ke 5 V) | 1 | 10.000 | 10.000 |
-| 9 | Body | 3D print PLA, 3 tingkat | 1 | Gratis | Gratis |
-| 10 | Pendukung | Kabel, header, baut & spacer M3, double tape | secukupnya | Pinjam | Pinjam |
+| 9 | Body | 3D print PLA, 2 tingkat | 1 | Gratis | Gratis |
+| 10 | Pendukung | Kabel, *header*, baut & *spacer* M3, *double tape* | secukupnya | Pinjam | Pinjam |
 | | | | | **Total biaya** | **38.000** |
 
 **Dimensi robot:** lebar 15.3 cm, tinggi 17.3 cm.
@@ -91,20 +91,20 @@ Sistem menerapkan *closed-loop control system*:
 | Komponen | Pin komponen | Tujuan | Fungsi |
 |---|---|---|---|
 | MPU6050 | VCC | 3V3 ESP32-S3 | Daya sensor 3,3 V |
-| MPU6050 | GND | GND | Ground |
+| MPU6050 | GND | GND | *Ground* |
 | MPU6050 | SDA | GPIO 18 | Data I2C |
-| MPU6050 | SCL | GPIO 17 | Clock I2C |
+| MPU6050 | SCL | GPIO 17 | *Clock* I2C |
 | MPU6050 | AD0 | GND | Alamat I2C 0x68 |
 | DRV8833 | IN1 | GPIO 4 | PWM motor kiri (A) |
 | DRV8833 | IN2 | GPIO 5 | PWM motor kiri (B) |
 | DRV8833 | IN3 | GPIO 6 | PWM motor kanan (A) |
 | DRV8833 | IN4 | GPIO 7 | PWM motor kanan (B) |
-| DRV8833 | EEP / SLP | 3V3 ESP32-S3 | Mengaktifkan driver |
+| DRV8833 | EEP / SLP | 3V3 ESP32-S3 | Mengaktifkan *driver* |
 | DRV8833 | VCC | V+ baterai (setelah saklar) | Daya motor |
-| DRV8833 | GND | GND | Ground |
-| DRV8833 | OUT1, OUT2 | Motor kiri | Output motor |
-| DRV8833 | OUT3, OUT4 | Motor kanan | Output motor |
-| LM2596 | IN+ / IN− | V+ baterai / GND | Input buck converter |
+| DRV8833 | GND | GND | *Ground* |
+| DRV8833 | OUT1, OUT2 | Motor kiri | *Output* motor |
+| DRV8833 | OUT3, OUT4 | Motor kanan | *Output* motor |
+| LM2596 | IN+ / IN− | V+ baterai / GND | *Input buck converter* |
 | LM2596 | OUT+ / OUT− | 5V / GND ESP32-S3 | Daya logika 5 V |
 | Baterai | (+) | saklar → V+ | Sumber daya utama |
 
@@ -130,11 +130,10 @@ Semua GND disatukan sebagai titik referensi bersama.
 | Modul | Implementasi pada sistem |
 |---|---|
 | Modul 1 - Pengantar Mikrokontroler | Konfigurasi pin, periferal LEDC (PWM), I2C, hardware timer, dan BLE pada `setup()` |
-| Modul 2 - Sensor dan Aktuator Motor | PWM 20 kHz ke DRV8833 mode slow decay, kompensasi deadzone motor, differential drive untuk belok |
-| Modul 3 - Komunikasi Serial dan Interfacing | Akuisisi MPU6050 lewat I2C (akses register langsung), komunikasi BLE dengan HP, telemetri *Serial Plotter* |
-| Modul 4 - *Interrupt, Timer, Watchdog,* dan *Multitasking* | *Hardware timer interrupt* 5 ms (200 Hz) untuk *control loop*, *task* BLE terpisah dengan *
-* dan variabel `volatile` |
-| Modul 5 - Pemrosesan Data dan Dasar Sistem Kontrol | Kalman filter 1D dan PID dengan *exponential gain scaling* serta anti-drift |
+| Modul 2 - Sensor dan Aktuator Motor | PWM 20 kHz ke DRV8833 mode *slow decay*, kompensasi *deadzone* motor, *differential drive* untuk belok |
+| Modul 3 - Komunikasi *Serial* dan *Interfacing* | Akuisisi MPU6050 lewat I2C (akses register langsung), komunikasi BLE dengan HP, telemetri *Serial Plotter* |
+| Modul 4 - *Interrupt, Timer, Watchdog,* dan *Multitasking* | *Hardware timer interrupt* 5 ms (200 Hz) untuk *control loop*, *task* BLE terpisah dengan *ring buffer* dan variabel `volatile` |
+| Modul 5 - Pemrosesan Data dan Dasar Sistem Kontrol | Kalman *filter* 1D dan PID dengan *exponential gain scaling* serta anti-drift |
 
 ### a. Data Akuisisi & Filtering
 
@@ -184,10 +183,10 @@ output  = Kp·error + Ki·∫error dt + Kd·d(error)/dt
 
 | Fitur | Cara kerja | Tujuan |
 |---|---|---|
-| *Exponential gain scaling* | Jika error > 2,5°, Kp, Kd, dan PWM minimum naik eksponensial (pangkat 4,5; 4; 3) | Koreksi agresif saat hampir jatuh, tetap halus saat hampir tegak |
+| *Exponential gain scaling* | Jika error > 2.5°, Kp, Kd, dan PWM minimum naik eksponensial (pangkat 4.5; 4; 3) | Koreksi agresif saat hampir jatuh, tetap halus saat hampir tegak |
 | *Deadzone* sudut | Jika error ≤ 0,3°, motor direm dan integral diluruhkan | Mencegah roda bergetar terus di posisi tegak |
 | Kompensasi *deadzone* motor | *Output* PID dipetakan ke PWM 22-210 | Motor TT langsung berputar walau koreksi kecil |
-| Anti-*drift* (*dynamic setpoint*) | Perkiraan kecepatan = rata-rata bergerak *output* PID; *setpoint* digeser berlawanan arah gerak (maks. 2,5°) | Robot tidak bergerak sendiri (pengganti encoder) |
+| Anti-*drift* (*dynamic setpoint*) | Perkiraan kecepatan = rata-rata bergerak *output* PID; *setpoint* digeser berlawanan arah gerak (maks. 2,5°) | Robot tidak bergerak sendiri (pengganti *encoder*) |
 | *Remote* maju/mundur | *Setpoint* digeser bertahap (±4°/detik) sebesar 1.0° (mode pelan) / 1.5° / 2.0° (mode cepat) | Robot condong lalu berjalan sambil tetap seimbang |
 | *Remote* belok | Selisih PWM 45 antara roda kiri dan kanan | *Differential drive* |
 | Pengaman | Motor lepas jika miring > 35°, aktif lagi jika ditegakkan dalam ±3°, berhenti jika BLE terputus | Keamanan robot dan pengguna |
@@ -288,7 +287,7 @@ baterai terisi penuh (±8.2 V), menggunakan *firmware* akhir (`src/main.cpp`) da
 | 3 | Sudut *accelerometer* dan *gyroscope* tidak searah pada versi awal kode | Tanda sumbu tidak konsisten antara `atan2` dan sumbu gyro | Sumbu disesuaikan dengan orientasi pemasangan (sudut dari `a_y, a_z`, laju dari gyro X) |
 | 4 | Robot bergoyang dan bergeser sendiri (*drift*) | *Setpoint* belum tepat dan tidak ada *encoder* | Kalibrasi *setpoint* (−0,75°) dan anti-*drift dynamic setpoint* |
 | 5 | Getaran mekanis pada IMU, sudut *raw* melonjak hingga ±25° | Hentakan roda dan getaran motor ikut terbaca *accelerometer* | DLPF internal 44 Hz, Kalman *filter* dengan `R_meas` lebih besar, MPU6050 dipasang kokoh |
-| 6 | Robot bergetar (osilasi cepat ±1°) | *Limit cycle: deadzone* sempit + PWM minimum besar + *exponential gain* aktif terlalu cepat + *backlash gearbox* TT | *Deadzone* 0,3°, PWM minimum 22, *exponential* mulai 2,5°, Kd 0,5 (lihat tabel *tuning*) |
+| 6 | Robot bergetar (osilasi cepat ±1°) | *Limit cycle: deadzone* sempit + PWM minimum besar + *exponential gain* aktif terlalu cepat + *backlash gearbox* TT | *Deadzone* 0.3°, PWM minimum 22, *exponential* mulai 2.5°, Kd 0.5 (lihat tabel *tuning*) |
 | 7 | *Deadzone* motor TT (tidak berputar pada PWM kecil) | Gesekan statis *gearbox*: motor baru berputar dari diam pada PWM 50, tetapi baru berhenti pada PWM 15-20 setelah berputar; motor kiri dan kanan tidak identik | Pemetaan *output* PID ke PWM minimum 22 (di atas batas berhenti) dan PWM minimum dinamis yang naik saat robot miring jauh |
 | 8 | Penurunan tegangan baterai | Perilaku robot berubah saat baterai melemah | Pengujian selalu dengan baterai terisi penuh (±8.4 V), baterai diukur dengan multimeter |
 | 9 | Estetika dan orientasi depan robot | Sisi dengan banyak kabel berada di depan | Arah maju *remote* dibalik lewat `DRIVE_DIR = -1` tanpa mengubah *wiring* maupun kendali keseimbangan |
@@ -342,5 +341,5 @@ FP-Embed-SelfBalancingRobot-Kelompok19/
 |---|---|
 | Atas / bawah | Maju / mundur (selama ditekan) |
 | Kiri / kanan | Belok kiri / kanan (selama ditekan) |
-| 1 | Mode pelan (kemiringan 1,0°) |
-| 2 | Mode cepat (kemiringan 2,0°) |
+| 1 | Mode pelan (kemiringan 1.0°) |
+| 2 | Mode cepat (kemiringan 2.0°) |
