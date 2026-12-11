@@ -70,7 +70,7 @@ Tantangan utamanya adalah menggabungkan pengukuran yang akurat (sensor IMU yang 
 
 ### a. Blok Diagram Sistem
 
-![Blok diagram](<assets/Diagram Blok.jp>)
+![Blok diagram](<assets/Diagram Blok.jpg>)
 
 Sistem menerapkan *closed-loop control system*:
 
