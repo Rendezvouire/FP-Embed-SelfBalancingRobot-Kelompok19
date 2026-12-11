@@ -229,7 +229,7 @@ Garis *raw* = sudut dari *accelerometer* saja, garis *filtered* = sudut hasil Ka
 
 | Robot digoyang maju-mundur dengan tangan | Badan robot diketuk |
 |---|---|
-| ![IMU digoyang](assets/grafik-4-imu-digoyang.png) | ![IMU diketuk](assets/grafik-5-imu-diketuk.png) |
+| ![IMU digoyang](<assets/Serial Plotter Test MPU Digoyang.jpg>) | ![IMU diketuk](<assets/Serial Plotter Test MPU Diketuk.jpg>) |
 
 - Ketika digoyang: sudut *raw* berayun sekitar ±8°, sedangkan sudut ter-*filter* hanya sekitar ±1.5° dan halus. Saat robot didorong maju-mundur, *accelerometer* ikut membaca percepatan gerak sebagai kemiringan palsu. Kalman *filter* lebih mengandalkan *gyroscope* sehingga hanya mengikuti kemiringan yang benar-benar terjadi.
 - Ketika Diketuk: sudut *raw* melonjak sesaat hingga −11° dan +12°, sedangkan sudut ter-*filter* tetap datar di sekitar 6° (posisi robot saat disandarkan). Hentakan sesaat tidak lolos ke sudut yang dipakai sistem kendali.
@@ -238,13 +238,7 @@ Garis *raw* = sudut dari *accelerometer* saja, garis *filtered* = sudut hasil Ka
 
 Garis merah = *raw*, garis biru = *filtered*.
 
-| Tahap 2: DLPF 44 Hz | Tahap 3: `R_meas` 0.3 | Tahap 4: parameter akhir |
-|---|---|---|
-| ![Grafik awal](assets/grafik-1-awal.png) | ![Grafik R_meas](assets/grafik-2-rmeas.png) | ![Grafik akhir](assets/grafik-3-akhir.png) |
-
-Rekaman lebih panjang dengan parameter akhir:
-
-![Robot menyeimbangkan diri](assets/grafik-6-main-seimbang.png)
+![Grafik akhir](<assets/Serial Plotter Ketika main.cpp Diupload.png>) |
 
 - Selama robot menyeimbangkan diri, sudut *raw* sangat berisik (sekitar ±20°, sesekali melonjak hingga −48°) karena *accelerometer* membaca hentakan roda.
 - Sudut ter-*filter* tetap berada dalam sekitar ±3° di sekitar −1°, dekat *setpoint* −0.75°, sehingga robot tetap tegak.
