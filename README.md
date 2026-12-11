@@ -26,7 +26,7 @@ Tantangan utamanya adalah menggabungkan pengukuran yang akurat (sensor IMU yang 
 ### Tujuan
 
 1. Membangun robot dua roda yang mampu berdiri tegak secara mandiri tanpa penyangga.
-2. Menerapkan Kalman *filter* untuk mendapatkan sudut kemiringan yang bebas *noise* dan drift.
+2. Menerapkan Kalman *filter* untuk mendapatkan sudut kemiringan yang bebas *noise* dan *drift*.
 3. Menerapkan kendali PID dengan *loop* periodik 200 Hz untuk menjaga keseimbangan.
 4. Robot mampu bergerak maju tanpa jatuh dan dapat dikendalikan dari HP melalui *Bluetooth Low Energy*.
 
@@ -133,7 +133,7 @@ Semua GND disatukan sebagai titik referensi bersama.
 | Modul 2 - Sensor dan Aktuator Motor | PWM 20 kHz ke DRV8833 mode *slow decay*, kompensasi *deadzone* motor, *differential drive* untuk belok |
 | Modul 3 - Komunikasi *Serial* dan *Interfacing* | Akuisisi MPU6050 lewat I2C (akses register langsung), komunikasi BLE dengan HP, telemetri *Serial Plotter* |
 | Modul 4 - *Interrupt, Timer, Watchdog,* dan *Multitasking* | *Hardware timer interrupt* 5 ms (200 Hz) untuk *control loop*, *task* BLE terpisah dengan *ring buffer* dan variabel `volatile` |
-| Modul 5 - Pemrosesan Data dan Dasar Sistem Kontrol | Kalman *filter* 1D dan PID dengan *exponential gain scaling* serta anti-drift |
+| Modul 5 - Pemrosesan Data dan Dasar Sistem Kontrol | Kalman *filter* 1D dan PID dengan *exponential gain scaling* serta anti-*drift* |
 
 ### a. Data Akuisisi & Filtering
 
