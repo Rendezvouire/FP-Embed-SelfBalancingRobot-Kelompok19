@@ -4,16 +4,13 @@ Dibuat untuk memenuhi *Final Project* Praktikum Sistem Tertanam 2026
 
 ---
 
-## 1. Judul & Identitas Kelompok
-
-**Judul proyek:** *Self-Balancing Robot* Berbasis ESP32-S3 dengan Kalman *Filter*, Kendali PID, dan *Remote Bluetooth*
-
+## 1. Identitas Kelompok
 **Kelompok:** 19
 
-| No | Nama Lengkap | NRP | Peran |
+| No | Nama Lengkap | NRP | *Jobdesk* |
 |---|---|---|---|
-| 1 | Najib Fathir Rizqi | 5024241088 | Hardware & perakitan |
-| 2 | Catherine Patricia Sindunata | 5024241040 | Firmware & tuning |
+| 1 | Najib Fathir Rizqi | 5024241088 | *Hardware* & perakitan |
+| 2 | Catherine Patricia Sindunata | 5024241040 | *Firmware* & *tuning* |
 | 3 | Gloria Gledis Saidui | 5024241096 | Pengujian & dokumentasi |
 
 ---
