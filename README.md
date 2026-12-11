@@ -238,7 +238,7 @@ Garis *raw* = sudut dari *accelerometer* saja, garis *filtered* = sudut hasil Ka
 
 Garis merah = *raw*, garis biru = *filtered*.
 
-![Grafik akhir](<assets/Serial Plotter Ketika main.cpp Diupload.png>) |
+![Grafik akhir](<assets/Serial Plotter Ketika main.cpp Diupload.jpg>)
 
 - Selama robot menyeimbangkan diri, sudut *raw* sangat berisik (sekitar ±20°, sesekali melonjak hingga −48°) karena *accelerometer* membaca hentakan roda.
 - Sudut ter-*filter* tetap berada dalam sekitar ±3° di sekitar −1°, dekat *setpoint* −0.75°, sehingga robot tetap tegak.
