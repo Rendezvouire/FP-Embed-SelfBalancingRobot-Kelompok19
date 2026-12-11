@@ -82,7 +82,7 @@ Sistem menerapkan *closed-loop control system*:
 6. Data akuisisi & *filtering*: data dibaca lewat I2C lalu digabung dengan Kalman *filter*.
 7. *Feedback*: sudut ter-*filter* dibandingkan dengan setpoint untuk menghasilkan *error* baru.
 
-Remote HP terhubung lewat *Bluetooth Low Energy* untuk menggeser setpoint (maju/mundur) dan memberi selisih PWM (belok). Melalui koneksi yang sama, robot mengirim data sudut *raw* dan ter-*filter* 20 kali per detik ke menu *Plotter* di HP, sehingga satu HP bisa dipakai sebagai remote sekaligus pemantau.
+*Remote* HP terhubung lewat *Bluetooth Low Energy* untuk menggeser setpoint (maju/mundur) dan memberi selisih PWM (belok). Melalui koneksi yang sama, robot mengirim data sudut *raw* dan ter-*filter* 20 kali per detik ke menu *Plotter* di HP, sehingga satu HP bisa dipakai sebagai *remote* sekaligus pemantau.
 
 ### b. Skematik Rangkaian & Tabel Pinout
 
@@ -131,31 +131,32 @@ Semua GND disatukan sebagai titik referensi bersama.
 |---|---|
 | Modul 1 - Pengantar Mikrokontroler | Konfigurasi pin, periferal LEDC (PWM), I2C, hardware timer, dan BLE pada `setup()` |
 | Modul 2 - Sensor dan Aktuator Motor | PWM 20 kHz ke DRV8833 mode slow decay, kompensasi deadzone motor, differential drive untuk belok |
-| Modul 3 - Komunikasi Serial dan Interfacing | Akuisisi MPU6050 lewat I2C (akses register langsung), komunikasi BLE dengan HP, telemetri Serial Plotter |
-| Modul 4 - Interrupt, Timer, Watchdog, dan Multitasking | Hardware timer interrupt 5 ms (200 Hz) untuk control loop, task BLE terpisah dengan ring buffer dan variabel `volatile` |
-| Modul 5 - Pemrosesan Data dan Dasar Sistem Kontrol | Kalman filter 1D dan PID dengan exponential gain scaling serta anti-drift |
+| Modul 3 - Komunikasi Serial dan Interfacing | Akuisisi MPU6050 lewat I2C (akses register langsung), komunikasi BLE dengan HP, telemetri *Serial Plotter* |
+| Modul 4 - *Interrupt, Timer, Watchdog,* dan *Multitasking* | *Hardware timer interrupt* 5 ms (200 Hz) untuk *control loop*, *task* BLE terpisah dengan *
+* dan variabel `volatile` |
+| Modul 5 - Pemrosesan Data dan Dasar Sistem Kontrol | Kalman filter 1D dan PID dengan *exponential gain scaling* serta anti-drift |
 
 ### a. Data Akuisisi & Filtering
 
 Akuisisi data (I2C):
 - MPU6050 dikonfigurasi lewat register:
-  - `0x6B = 0x01`: membangunkan sensor dengan clock dari gyro X
-  - `0x1A = 0x03`: Digital Low Pass Filter internal 44 Hz
-  - `0x1B = 0x00`: gyroscope ±250°/s (131 LSB per °/s)
-  - `0x1C = 0x10`: accelerometer ±8g (4096 LSB per g)
-- Setiap siklus, 14 byte dibaca sekaligus mulai register `0x3B` (accel X/Y/Z, suhu, gyro X/Y/Z). Setiap nilai 16 bit disusun dari byte high dan low.
+  - `0x6B = 0x01`: membangunkan sensor dengan *clock* dari gyro X
+  - `0x1A = 0x03`: *Digital Low Pass Filter* internal 44 Hz
+  - `0x1B = 0x00`: *gyroscope* ±250°/s (131 LSB per °/s)
+  - `0x1C = 0x10`: *accelerometer* ±8g (4096 LSB per g)
+- Setiap siklus, 14 byte dibaca sekaligus mulai register `0x3B` (accel X/Y/Z, suhu, gyro X/Y/Z). Setiap nilai 16 bit disusun dari *byte high* dan *low*.
 - *Offset gyroscope* dikalibrasi saat robot menyala dengan merata-ratakan 600 sampel ketika robot diam.
 
 **Dua sumber sudut dengan kelemahan masing-masing:**
 
 | Sumber | Rumus | Kelebihan | Kelemahan |
 |---|---|---|---|
-| *Accelerometer* | `θ_acc = atan2(a_y, a_z)` | Sudut absolut, tidak drift | Sangat berisik, ikut membaca hentakan roda dan getaran motor |
-| *Gyroscope* | `θ = θ + ω·dt` | Halus dan responsif | Drift jika diintegralkan terus-menerus |
+| *Accelerometer* | `θ_acc = atan2(a_y, a_z)` | Sudut absolut, tidak *drift* | Sangat berisik, ikut membaca hentakan roda dan getaran motor |
+| *Gyroscope* | `θ = θ + ω·dt` | Halus dan responsif | *Drift* jika diintegralkan terus-menerus |
 
 Kalman *filter* 1D menggabungkan keduanya dalam dua tahap setiap siklus:
 
-1. Prediksi: sudut diperbarui dari gyroscope yang sudah dikurangi perkiraan bias, `θ = θ + dt·(ω − bias)`, lalu kovarians error `P` diperbarui.
+1. Prediksi: sudut diperbarui dari *gyroscope* yang sudah dikurangi perkiraan bias, `θ = θ + dt·(ω − bias)`, lalu kovarians *error* `P` diperbarui.
 2. Koreksi: selisih sudut *accelerometer* dengan hasil prediksi (`y = θ_acc − θ`) dipakai untuk membetulkan sudut dan bias dengan bobot *gain* Kalman `K = P / (P + R)`.
 
 | Parameter | Nilai | Arti |
@@ -185,9 +186,9 @@ output  = Kp·error + Ki·∫error dt + Kd·d(error)/dt
 |---|---|---|
 | *Exponential gain scaling* | Jika error > 2,5°, Kp, Kd, dan PWM minimum naik eksponensial (pangkat 4,5; 4; 3) | Koreksi agresif saat hampir jatuh, tetap halus saat hampir tegak |
 | *Deadzone* sudut | Jika error ≤ 0,3°, motor direm dan integral diluruhkan | Mencegah roda bergetar terus di posisi tegak |
-| Kompensasi *deadzone* motor | Output PID dipetakan ke PWM 22-210 | Motor TT langsung berputar walau koreksi kecil |
-| Anti-*drift* (*dynamic setpoint*) | Perkiraan kecepatan = rata-rata bergerak output PID; *setpoint* digeser berlawanan arah gerak (maks. 2,5°) | Robot tidak bergerak sendiri (pengganti encoder) |
-| Remote maju/mundur | *Setpoint* digeser bertahap (±4°/detik) sebesar 1,0° (mode pelan) / 1,5° / 2,0° (mode cepat) | Robot condong lalu berjalan sambil tetap seimbang |
+| Kompensasi *deadzone* motor | *Output* PID dipetakan ke PWM 22-210 | Motor TT langsung berputar walau koreksi kecil |
+| Anti-*drift* (*dynamic setpoint*) | Perkiraan kecepatan = rata-rata bergerak *output* PID; *setpoint* digeser berlawanan arah gerak (maks. 2,5°) | Robot tidak bergerak sendiri (pengganti encoder) |
+| *Remote* maju/mundur | *Setpoint* digeser bertahap (±4°/detik) sebesar 1.0° (mode pelan) / 1.5° / 2.0° (mode cepat) | Robot condong lalu berjalan sambil tetap seimbang |
 | *Remote* belok | Selisih PWM 45 antara roda kiri dan kanan | *Differential drive* |
 | Pengaman | Motor lepas jika miring > 35°, aktif lagi jika ditegakkan dalam ±3°, berhenti jika BLE terputus | Keamanan robot dan pengguna |
 
@@ -199,7 +200,7 @@ output  = Kp·error + Ki·∫error dt + Kd·d(error)/dt
 |---|---|---|---|
 | 1 | Parameter awal: Kp 20, Ki 150, Kd 0.7, DLPF 184 Hz, `R_meas` 0,05 | Robot bisa berdiri sekitar 10 detik, tetapi bergoyang dan bergeser | Arah sudut, arah motor, dan tanda PID sudah benar |
 | 2 | DLPF diturunkan ke 44 Hz (`0x1A = 0x03`) | Raw masih melonjak ±20-25°, filtered bergerigi rapat ±1° ([grafik 1](assets/grafik-1-awal.png)) | Getaran berkurang, tetapi robot masih bergetar |
-| 3 | `R_meas` dinaikkan 0.05 → 0,3 | Pola gerigi pada sudut terfilter hampir tidak berubah ([grafik 2](assets/grafik-2-rmeas.png)) | Gerigi adalah *gerakan nyata robot* (*limit cycle*), bukan noise sensor |
+| 3 | `R_meas` dinaikkan 0.05 → 0.3 | Pola gerigi pada sudut terfilter hampir tidak berubah ([grafik 2](assets/grafik-2-rmeas.png)) | Gerigi adalah *gerakan nyata robot* (*limit cycle*), bukan noise sensor |
 | 4 | *Deadzone* 0.05° → 0.3°, PWM minimum 30 → 22, awal *exponential* 1.5° → 2.5°, Kd 0.7 → 0.5 | Lonjakan *raw* turun menjadi sekitar ±10°, sudut ter-*filter* lebih mulus dan ada periode tenang ([grafik 3](assets/grafik-3-akhir.png)) | Hentakan berkurang, robot jauh lebih stabil |
 
 **Parameter akhir**
@@ -211,7 +212,7 @@ output  = Kp·error + Ki·∫error dt + Kd·d(error)/dt
 | Kd (*base*) | 0.5 |
 | *Setpoint* sudut seimbang | −0.75° |
 | Awal *exponential gain scaling* | 2.5° |
-| *Deadzone* sudut | 0,3° |
+| *Deadzone* sudut | 0.3° |
 | PWM minimum / maksimum | 22 / 210 |
 | DLPF MPU6050 | 44 Hz |
 | Kalman `R_meas` | 0.3 |
@@ -221,20 +222,20 @@ output  = Kp·error + Ki·∫error dt + Kd·d(error)/dt
 
 ## 6. Hasil Pengujian & Data Eksperimen
 
-### a. Grafik Serial Plotter
+### a. Grafik *Serial Plotter*
 
 Garis *raw* = sudut dari *accelerometer* saja, garis *filtered* = sudut hasil Kalman *filter*. Sumbu vertikal dalam derajat.
 
-**1. Perbandingan *raw* vs *filtered* (test/test_imu, Serial Plotter Arduino IDE)**
+**1. Perbandingan *raw* vs *filtered* (test/test_imu, *Serial Plotter* Arduino IDE)**
 
 | Robot digoyang maju-mundur dengan tangan | Badan robot diketuk |
 |---|---|
 | ![IMU digoyang](assets/grafik-4-imu-digoyang.png) | ![IMU diketuk](assets/grafik-5-imu-diketuk.png) |
 
-- Ketika digoyang: sudut *raw* berayun sekitar ±8°, sedangkan sudut ter-*filter* hanya sekitar ±1.5° dan halus. Saat robot didorong maju-mundur, *accelerometer* ikut membaca percepatan gerak sebagai kemiringan palsu. Kalman filter lebih mengandalkan *gyroscope* sehingga hanya mengikuti kemiringan yang benar-benar terjadi.
+- Ketika digoyang: sudut *raw* berayun sekitar ±8°, sedangkan sudut ter-*filter* hanya sekitar ±1.5° dan halus. Saat robot didorong maju-mundur, *accelerometer* ikut membaca percepatan gerak sebagai kemiringan palsu. Kalman *filter* lebih mengandalkan *gyroscope* sehingga hanya mengikuti kemiringan yang benar-benar terjadi.
 - Ketika Diketuk: sudut *raw* melonjak sesaat hingga −11° dan +12°, sedangkan sudut ter-*filter* tetap datar di sekitar 6° (posisi robot saat disandarkan). Hentakan sesaat tidak lolos ke sudut yang dipakai sistem kendali.
 
-**2. Respon osilasi sudut saat menjaga keseimbangan (main.cpp, menu Plotter Bluefruit Connect)**
+**2. Respon osilasi sudut saat menjaga keseimbangan (main.cpp, menu *Plotter* Bluefruit Connect)**
 
 Garis merah = *raw*, garis biru = *filtered*.
 
@@ -265,11 +266,11 @@ Rekaman lebih panjang dengan parameter akhir:
 
 Pengujian mandiri dilakukan pada 11 Desember 2026 di lantai keramik datar dengan
 baterai terisi penuh (±8.2 V), menggunakan *firmware* akhir (`src/main.cpp`) dan
-remote Bluefruit Connect mode pelan.
+*remote* Bluefruit Connect mode pelan.
 
 | No | Aspek yang diuji | Cara pengujian | Hasil | Status |
 |---|---|---|---|---|
-| 1 | Berdiri seimbang di tempat | Robot ditegakkan lalu dilepas tanpa disentuh | Robot berdiri mandiri selama 5 detik, osilasi sudut ±1-3° di sekitar setpoint −0,75° | Berhasil |
+| 1 | Berdiri seimbang di tempat | Robot ditegakkan lalu dilepas tanpa disentuh | Robot berdiri mandiri selama 5 detik, osilasi sudut ±1-3° di sekitar setpoint −0.75° | Berhasil |
 | 2 | Ketahanan terhadap gangguan | Badan robot didorong pelan dengan jari | Robot kembali tegak setelah 1 detik | Cukup Berhasil |
 | 3 | Bergerak maju | Tombol atas ditekan | Robot berjalan maju sejauh 240 cm dalam 30 detik tanpa jatuh | Cukup Berhasil |
 | 4 | Bergerak mundur | Tombol bawah ditekan | Bergerak mundur | Berhasil |
@@ -285,12 +286,12 @@ remote Bluefruit Connect mode pelan.
 | 1 | *Buck converter* LM2596 panas dan berbau saat baterai dipasang | Kesalahan *wiring* | Polaritas dicek dengan multimeter, saklar dipasang seri hanya di jalur positif, *buck* diuji tanpa beban sebelum disambung ke ESP32 |
 | 2 | MPU6050 tidak terbaca | Pin SCL di rangkaian (GPIO 17/18) berbeda dengan di kode | Pin di kode disamakan dengan *wiring*, memanfaatkan GPIO *matrix* ESP32 yang membolehkan I2C di pin mana pun |
 | 3 | Sudut *accelerometer* dan *gyroscope* tidak searah pada versi awal kode | Tanda sumbu tidak konsisten antara `atan2` dan sumbu gyro | Sumbu disesuaikan dengan orientasi pemasangan (sudut dari `a_y, a_z`, laju dari gyro X) |
-| 4 | Robot bergoyang dan bergeser sendiri (drift) | *Setpoint* belum tepat dan tidak ada *encoder* | Kalibrasi *setpoint* (−0,75°) dan anti-*drift dynamic setpoint* |
+| 4 | Robot bergoyang dan bergeser sendiri (*drift*) | *Setpoint* belum tepat dan tidak ada *encoder* | Kalibrasi *setpoint* (−0,75°) dan anti-*drift dynamic setpoint* |
 | 5 | Getaran mekanis pada IMU, sudut *raw* melonjak hingga ±25° | Hentakan roda dan getaran motor ikut terbaca *accelerometer* | DLPF internal 44 Hz, Kalman *filter* dengan `R_meas` lebih besar, MPU6050 dipasang kokoh |
 | 6 | Robot bergetar (osilasi cepat ±1°) | *Limit cycle: deadzone* sempit + PWM minimum besar + *exponential gain* aktif terlalu cepat + *backlash gearbox* TT | *Deadzone* 0,3°, PWM minimum 22, *exponential* mulai 2,5°, Kd 0,5 (lihat tabel *tuning*) |
 | 7 | *Deadzone* motor TT (tidak berputar pada PWM kecil) | Gesekan statis *gearbox*: motor baru berputar dari diam pada PWM 50, tetapi baru berhenti pada PWM 15-20 setelah berputar; motor kiri dan kanan tidak identik | Pemetaan *output* PID ke PWM minimum 22 (di atas batas berhenti) dan PWM minimum dinamis yang naik saat robot miring jauh |
-| 8 | Penurunan tegangan baterai | Perilaku robot berubah saat baterai melemah | Pengujian selalu dengan baterai terisi penuh (±8,4 V), baterai diukur dengan multimeter |
-| 9 | Estetika dan orientasi depan robot | Sisi dengan banyak kabel berada di depan | Arah maju *remote* dibalik lewat `DRIVE_DIR = -1` tanpa mengubah wiring maupun kendali keseimbangan |
+| 8 | Penurunan tegangan baterai | Perilaku robot berubah saat baterai melemah | Pengujian selalu dengan baterai terisi penuh (±8.4 V), baterai diukur dengan multimeter |
+| 9 | Estetika dan orientasi depan robot | Sisi dengan banyak kabel berada di depan | Arah maju *remote* dibalik lewat `DRIVE_DIR = -1` tanpa mengubah *wiring* maupun kendali keseimbangan |
 
 Evaluasi:
 - Kalman *filter* terbukti efektif memisahkan kemiringan sebenarnya dari *noise* akibat getaran.
@@ -308,7 +309,7 @@ Evaluasi:
 2. Kalman *filter* berhasil meredam noise *accelerometer* (lonjakan hingga ±20° atau lebih saat robot bergerak dan diketuk) menjadi osilasi sudut sekitar ±1-3° di sekitar *setpoint* −0,75°.
 3. *Tuning* parameter kendali (*deadzone*, PWM minimum, awal *exponential gain*, Kd) mengurangi osilasi dan hentakan robot secara signifikan.
 4. Robot dapat dikendalikan dari HP melalui BLE (Bluefruit Connect) untuk maju, mundur, dan belok tanpa kehilangan keseimbangan.
-5. Pada uji coba mandiri, robot mampu berdiri seimbang secara mandiri selama 5 detik dengan osilasi sudut ±1-3°, kembali tegak dalam ±1 detik setelah didorong pelan, serta mampu bergerak maju sejauh 2,4 m dalam 30 detik (kecepatan rata-rata ±0,08 m/s) tanpa jatuh. Gerak mundur dan belok kiri/kanan sudah berjalan sesuai perintah *remote*, sedangkan pengereman saat tombol dilepas dan ketahanan terhadap gangguan masih perlu disempurnakan.
+5. Pada uji coba mandiri, robot mampu berdiri seimbang secara mandiri selama 5 detik dengan osilasi sudut ±1-3°, kembali tegak dalam ±1 detik setelah didorong pelan, serta mampu bergerak maju sejauh 2.4 m dalam 30 detik (kecepatan rata-rata ±0,08 m/s) tanpa jatuh. Gerak mundur dan belok kiri/kanan sudah berjalan sesuai perintah *remote*, sedangkan pengereman saat tombol dilepas dan ketahanan terhadap gangguan masih perlu disempurnakan.
 
 ### Video demonstrasi
 
@@ -321,11 +322,11 @@ Evaluasi:
 ```
 FP-Embed-SelfBalancingRobot-Kelompok19/
 ├── src/
-│   └── main.cpp                       firmware utama (remote + plotter BLE)
+│   └── main.cpp                       firmware utama (*remote* + *plotter* BLE)
 ├── test/
 │   ├── test_imu/test_imu.ino          cek offset gyro + grafik raw vs filtered
 │   └── test_motor/test_motor.ino      tes arah motor dan PWM minimum
-├── assets/                            blok diagram, skematik, foto, grafik plotter
+├── assets/                            blok diagram, skematik, foto, grafik *plotter*
 └── README.md                          laporan ini
 ```
 
