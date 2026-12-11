@@ -1,4 +1,4 @@
-# Self-Balancing Robot - Kelompok 19
+# *Self-Balancing Robot* - Kelompok 19
 
 Dibuat untuk memenuhi *Final Project* Praktikum Sistem Tertanam 2026
 
