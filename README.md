@@ -73,7 +73,7 @@ Tantangan utamanya adalah menggabungkan pengukuran yang akurat (sensor IMU yang 
 
 ### a. Blok Diagram Sistem
 
-![Blok diagram](assets/blok-diagram.png)
+![Blok diagram](<assets/Diagram Blok.jp>)
 
 Sistem menerapkan *closed-loop control system*:
 
@@ -315,7 +315,7 @@ Evaluasi:
 
 ### Video demonstrasi
 
-TODO: tautan video (misalnya YouTube atau Google Drive)
+*Link* Video: https://drive.google.com/file/d/1tNPJH1iMIiGfK_JfWRurtt4Stv4c9C-9/view?usp=drivesdk 
 
 ---
 
